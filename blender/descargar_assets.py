@@ -1,5 +1,5 @@
 # Descarga recursos CC0 de Poly Haven (texturas, modelos y HDRI) a blender/assets
-import json, os, sys, urllib.request
+import json, os, sys, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 BASE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
@@ -29,6 +29,13 @@ def get(url):
         return r.read()
 
 def guardar(url, ruta):
+    # las rutas y las URLs vienen de la API: solo se baja de Poly Haven por https y solo se escribe dentro de assets/
+    base = os.path.realpath(BASE)
+    if os.path.commonpath([base, os.path.realpath(ruta)]) != base:
+        raise ValueError(f"ruta fuera de assets/: {ruta}")
+    u = urllib.parse.urlparse(url)
+    if u.scheme != "https" or not (u.hostname or "").endswith("polyhaven.org"):
+        raise ValueError(f"descarga fuera de Poly Haven: {url}")
     if os.path.exists(ruta):
         return
     os.makedirs(os.path.dirname(ruta), exist_ok=True)
