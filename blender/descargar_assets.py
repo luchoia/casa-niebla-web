@@ -24,18 +24,29 @@ MODELOS = ["fir_tree_01", "pine_tree_01", "fern_02", "rock_moss_set_01", "fir_sa
            "anthurium_botany_01", "fir_sapling", "tree_stump_02", "jug_01"]
 MAPAS = ["Diffuse", "nor_gl", "Rough", "Displacement", "arm"]
 
+def revisar(url):
+    # solo los dos servidores de Poly Haven, por https, también en cada redirección
+    u = urllib.parse.urlparse(url)
+    if u.scheme != "https" or (u.hostname or "").lower() not in ("api.polyhaven.com", "dl.polyhaven.org"):
+        raise ValueError(f"descarga fuera de Poly Haven: {url}")
+
+class Redireccion(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        revisar(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+ABRIR = urllib.request.build_opener(Redireccion)
+
 def get(url):
-    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "casa-niebla-build"})) as r:
+    revisar(url)
+    with ABRIR.open(urllib.request.Request(url, headers={"User-Agent": "casa-niebla-build"})) as r:
         return r.read()
 
 def guardar(url, ruta):
-    # las rutas y las URLs vienen de la API: solo se baja de Poly Haven por https y solo se escribe dentro de assets/
+    # las rutas vienen de la API: solo se escribe dentro de assets/ (get revisa la URL)
     base = os.path.realpath(BASE)
     if os.path.commonpath([base, os.path.realpath(ruta)]) != base:
         raise ValueError(f"ruta fuera de assets/: {ruta}")
-    u = urllib.parse.urlparse(url)
-    if u.scheme != "https" or not (u.hostname or "").endswith("polyhaven.org"):
-        raise ValueError(f"descarga fuera de Poly Haven: {url}")
     if os.path.exists(ruta):
         return
     os.makedirs(os.path.dirname(ruta), exist_ok=True)
