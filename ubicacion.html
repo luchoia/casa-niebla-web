@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casa Niebla · Ubicación</title>
+<link rel="icon" href="data:,">
+<link rel="preload" href="assets/fuentes/playfair.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fuentes/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/comun.css">
+<style>
+:root{
+  --oak:#c9a27a;--ink:#1b1d1f;
+  --u:min(calc(100vw / 1440), calc(100vh / 900));
+  --serif:"Playfair Display",Georgia,serif;--sans:"Montserrat",system-ui,sans-serif;
+  --suave:cubic-bezier(.65,0,.35,1);--sale:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#141618;scroll-behavior:smooth}
+html,body{color:#fff;font-family:var(--sans);-webkit-font-smoothing:antialiased}
+body{overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+#fondo{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse at 70% 40%,#22272a,#141618 70%)}
+
+nav.main{position:absolute;z-index:5;top:calc(36*var(--u));left:calc(64*var(--u));right:calc(56*var(--u));height:calc(56*var(--u));display:flex;align-items:center}
+.brand b{font-family:var(--serif);font-weight:400;font-size:calc(40*var(--u));letter-spacing:.01em;line-height:1}
+.links{position:absolute;left:calc(410*var(--u));display:flex;gap:calc(41*var(--u));font-size:calc(16*var(--u));font-weight:500}
+.links a{position:relative;padding-bottom:calc(8*var(--u))}
+.book{position:absolute;right:calc(66*var(--u));top:calc(4*var(--u));width:calc(212*var(--u));height:calc(47*var(--u));background:var(--oak);color:var(--ink);font-size:calc(14*var(--u));letter-spacing:.24em;font-weight:600;display:flex;align-items:center;justify-content:center;padding-left:.24em}
+
+/* ---------- mapa ---------- */
+.ubic{position:relative;z-index:2;min-height:100vh;display:grid;grid-template-columns:calc(440*var(--u)) 1fr;align-items:center;gap:calc(44*var(--u));padding:calc(112*var(--u)) calc(56*var(--u)) calc(36*var(--u)) calc(64*var(--u))}
+.info{align-self:start;padding-top:calc(18*var(--u))}
+.eyebrow{font-family:var(--serif);font-size:calc(28*var(--u));line-height:1.1}
+h1{font-family:var(--serif);font-weight:400;font-size:calc(78*var(--u));line-height:.98;margin-top:calc(4*var(--u))}
+.datos{display:flex;gap:calc(34*var(--u));margin-top:calc(28*var(--u))}
+.datos div{font-family:var(--serif);font-size:calc(32*var(--u));line-height:1}
+.datos small{display:block;font-family:var(--sans);font-size:calc(10*var(--u));letter-spacing:.24em;font-weight:600;margin-top:calc(8*var(--u));opacity:.75}
+.cerca{list-style:none;margin-top:calc(34*var(--u));border-top:1px solid rgba(255,255,255,.2)}
+.cerca button{width:100%;display:grid;grid-template-columns:calc(34*var(--u)) 1fr auto;align-items:baseline;text-align:left;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.12);padding:calc(17*var(--u)) 0;cursor:pointer;transition:color .4s var(--suave)}
+.cerca small{font-size:calc(11*var(--u));letter-spacing:.2em;font-weight:600;color:rgba(255,255,255,.45);transition:color .4s}
+.cerca b{font-family:var(--serif);font-weight:400;font-size:calc(26*var(--u));transition:transform .5s var(--sale)}
+.cerca span{font-size:calc(11*var(--u));letter-spacing:.2em;font-weight:600;opacity:.8}
+.cerca button:hover b,.cerca button.on b{transform:translateX(calc(8*var(--u)))}
+.cerca button.on b,.cerca button.on small{color:var(--oak)}
+
+.escena{display:flex;justify-content:center}
+.lienzo{position:relative;aspect-ratio:4/3;width:min(100%,calc((100vh - 150*var(--u)) * 4 / 3));border-radius:calc(6*var(--u));overflow:hidden;background:#191c1e;box-shadow:0 calc(40*var(--u)) calc(90*var(--u)) rgba(0,0,0,.55)}
+.lienzo svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.curvas{fill:none;stroke:rgba(222,214,200,.16);stroke-width:1;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 4.2s var(--suave)}
+.curvas.maestra{stroke:rgba(222,214,200,.32);stroke-width:1.4;transition-delay:.3s}
+.listo .curvas{stroke-dashoffset:0}
+.agua{fill:rgba(120,152,160,.22);stroke:rgba(150,180,188,.5);stroke-width:1.2;opacity:0;transition:opacity 1.6s var(--suave) 1.6s}
+.rio{fill:none;stroke:rgba(150,180,188,.55);stroke-width:2.2;stroke-linecap:round;opacity:0;transition:opacity 1.6s var(--suave) 1.8s}
+.camino{fill:none;stroke:rgba(255,255,255,.55);stroke-width:2.4;stroke-linecap:round;opacity:0;transition:opacity 1.2s var(--suave) 2.2s}
+.sendero{fill:none;stroke:rgba(255,255,255,.4);stroke-width:1.6;stroke-dasharray:5 7;stroke-linecap:round;opacity:0;transition:opacity 1.2s var(--suave) 2.4s}
+.listo .agua,.listo .rio,.listo .camino,.listo .sendero{opacity:1}
+.ruta{fill:none;stroke:var(--oak);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 0 6px rgba(201,162,122,.55));transition:stroke-dashoffset 1.5s var(--suave)}
+.ruta.on{stroke-dashoffset:0}
+/* marcas y etiquetas, como en el plano */
+.etq{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;pointer-events:none;opacity:0;transition:opacity .9s var(--suave)}
+.listo .etq{opacity:1}
+.etq span{background:rgba(20,22,24,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.35);padding:calc(5*var(--u)) calc(10*var(--u));font-size:calc(10*var(--u));letter-spacing:.2em;font-weight:600;white-space:nowrap;transition:background .5s var(--suave),color .5s var(--suave),border-color .5s,transform .6s var(--sale)}
+.etq i{width:1px;height:calc(22*var(--u));background:rgba(255,255,255,.8)}
+.etq b{width:calc(7*var(--u));height:calc(7*var(--u));border-radius:50%;background:#fff;box-shadow:0 0 calc(8*var(--u)) rgba(255,255,255,.9)}
+.etq.on span{background:var(--oak);color:var(--ink);border-color:var(--oak);transform:translateY(calc(-4*var(--u)))}
+.etq.borde{transform:translate(-100%,-50%);flex-direction:row}
+.etq.borde i{width:calc(18*var(--u));height:1px}
+.casa{position:absolute;transform:translate(-50%,-50%);opacity:0;transition:opacity .8s var(--suave) 1.2s}
+.listo .casa{opacity:1}
+.casa b{display:block;width:calc(16*var(--u));height:calc(16*var(--u));border-radius:50%;background:var(--oak);box-shadow:0 0 0 calc(4*var(--u)) rgba(20,22,24,.8),0 0 calc(20*var(--u)) rgba(201,162,122,.9)}
+.casa::before,.casa::after{content:"";position:absolute;left:50%;top:50%;width:calc(16*var(--u));height:calc(16*var(--u));border-radius:50%;border:1.5px solid var(--oak);transform:translate(-50%,-50%);animation:onda 2.8s var(--sale) infinite}
+.casa::after{animation-delay:1.4s}
+@keyframes onda{from{opacity:.9;width:calc(16*var(--u));height:calc(16*var(--u))}to{opacity:0;width:calc(90*var(--u));height:calc(90*var(--u))}}
+.casa span{position:absolute;left:calc(22*var(--u));top:50%;transform:translateY(-50%);font-family:var(--serif);font-size:calc(20*var(--u));white-space:nowrap;text-shadow:0 2px 12px rgba(0,0,0,.8)}
+.norte{position:absolute;right:calc(22*var(--u));top:calc(20*var(--u));display:flex;flex-direction:column;align-items:center;gap:calc(4*var(--u));font-size:calc(11*var(--u));font-weight:600;letter-spacing:.2em;opacity:.8;padding-left:.2em}
+.norte i{width:0;height:0;border-left:calc(5*var(--u)) solid transparent;border-right:calc(5*var(--u)) solid transparent;border-bottom:calc(12*var(--u)) solid #fff}
+.escala{position:absolute;left:calc(22*var(--u));bottom:calc(20*var(--u));font-size:calc(10*var(--u));letter-spacing:.2em;font-weight:600;opacity:.8}
+.escala i{display:block;width:calc(96*var(--u));height:calc(6*var(--u));border:1px solid rgba(255,255,255,.8);border-top:0;margin-bottom:calc(6*var(--u))}
+
+/* ---------- visita ---------- */
+.visita{position:relative;z-index:2;min-height:100vh;display:grid;grid-template-columns:1fr calc(520*var(--u));align-items:center;gap:calc(60*var(--u));padding:calc(120*var(--u)) calc(120*var(--u)) calc(80*var(--u)) calc(64*var(--u));overflow:hidden}
+.visita>img{position:absolute;inset:-8% 0;width:100%;height:116%;object-fit:cover;z-index:-2;will-change:transform}
+.visita::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#141618 0%,rgba(20,22,24,.45) 28%,rgba(20,22,24,.7) 100%),linear-gradient(90deg,rgba(14,16,18,.55),rgba(14,16,18,0) 60%)}
+.visita h2{font-family:var(--serif);font-weight:400;font-size:calc(95*var(--u));line-height:.98;margin-top:calc(4*var(--u))}
+.caja{background:rgba(20,22,24,.6);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.16);padding:calc(40*var(--u))}
+.campo{display:block;margin-bottom:calc(22*var(--u))}
+.campo span{display:block;font-size:calc(10*var(--u));letter-spacing:.24em;font-weight:600;margin-bottom:calc(10*var(--u));opacity:.8}
+.campo input,.campo select{width:100%;height:calc(50*var(--u));background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.25);padding:0 calc(16*var(--u));font-size:calc(15*var(--u));color-scheme:dark;outline:none;border-radius:0;transition:border-color .4s,background .4s;appearance:none;-webkit-appearance:none}
+.campo select{background-image:linear-gradient(45deg,transparent 50%,#fff 50%),linear-gradient(135deg,#fff 50%,transparent 50%);background-position:calc(100% - 22px) 52%,calc(100% - 16px) 52%;background-size:6px 6px;background-repeat:no-repeat}
+.campo input:focus,.campo select:focus{border-color:var(--oak);background-color:rgba(201,162,122,.08)}
+.campo select option{background:#1b1d1f}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:calc(14*var(--u))}
+.enviar{width:100%;height:calc(54*var(--u));margin-top:calc(8*var(--u));background:var(--oak);color:var(--ink);border:0;font-size:calc(13*var(--u));letter-spacing:.22em;font-weight:600;cursor:pointer;transition:background .45s var(--suave),transform .45s var(--sale)}
+.enviar:hover{background:#fff}
+.enviar:active{transform:scale(.985)}
+.visita .txt>*,.caja{opacity:0;transform:translateY(calc(26*var(--u)));transition:opacity 1s var(--sale),transform 1s var(--sale)}
+.visita.visto .txt>*,.visita.visto .caja{opacity:1;transform:none}
+.visita.visto .txt>:nth-child(2){transition-delay:.1s}.visita.visto .caja{transition-delay:.25s}
+
+/* entrada */
+.ld{opacity:0;transform:translateY(calc(22*var(--u)));filter:blur(8px);transition:opacity 1s var(--sale),transform 1s var(--sale),filter 1s var(--sale)}
+.listo .ld{opacity:1;transform:none;filter:none}
+.listo .ld:nth-child(2){transition-delay:.1s}.listo .ld:nth-child(3){transition-delay:.2s}.listo .ld:nth-child(4){transition-delay:.3s}
+
+@media (max-width:820px), (orientation:portrait) and (max-width:1024px){
+  :root{--m:min(calc(100vw / 390), calc(100vh / 760))}
+  nav.main{top:calc(18*var(--m));left:calc(20*var(--m));right:calc(20*var(--m));height:calc(44*var(--m))}
+  .brand b{font-size:calc(21*var(--m))}
+  .links{display:none}
+  .book{right:calc(42*var(--m));top:calc(7*var(--m));width:auto;height:calc(32*var(--m));padding:0 calc(10*var(--m));font-size:calc(9*var(--m));letter-spacing:.14em;white-space:nowrap}
+  .ubic{grid-template-columns:1fr;padding:calc(90*var(--m)) calc(16*var(--m)) calc(30*var(--m));gap:calc(14*var(--m))}
+  .info{display:contents}
+  .cabeza{order:1;padding:0 calc(4*var(--m))}
+  .escena{order:2}
+  .lienzo{width:100%}
+  .cerca{order:3;margin:calc(6*var(--m)) calc(4*var(--m)) 0}
+  .eyebrow{font-size:calc(19*var(--m))}
+  h1{font-size:calc(46*var(--m))}
+  .datos{gap:calc(22*var(--m));margin-top:calc(16*var(--m))}
+  .datos div{font-size:calc(24*var(--m))}.datos small{font-size:calc(8*var(--m))}
+  .cerca button{grid-template-columns:calc(30*var(--m)) 1fr auto;padding:calc(14*var(--m)) 0}
+  .cerca small,.cerca span{font-size:calc(9*var(--m))}
+  .cerca b{font-size:calc(21*var(--m))}
+  .etq span{font-size:calc(7*var(--m));padding:calc(3*var(--m)) calc(6*var(--m))}
+  .etq i{height:calc(12*var(--m))}.etq b{width:calc(5*var(--m));height:calc(5*var(--m))}
+  .etq.borde i{width:calc(10*var(--m))}
+  .casa span{font-size:calc(13*var(--m));left:calc(16*var(--m))}
+  .casa b{width:calc(11*var(--m));height:calc(11*var(--m))}
+  .norte,.escala{font-size:calc(8*var(--m))}
+  .escala i{width:calc(60*var(--m))}
+  .visita{grid-template-columns:1fr;gap:calc(26*var(--m));padding:calc(80*var(--m)) calc(16*var(--m)) calc(50*var(--m))}
+  .visita h2{font-size:calc(46*var(--m))}
+  .caja{padding:calc(22*var(--m))}
+  .campo{margin-bottom:calc(16*var(--m))}
+  .campo span{font-size:calc(9*var(--m))}
+  .campo input,.campo select{height:calc(46*var(--m));font-size:16px}
+  .enviar{height:calc(50*var(--m));font-size:calc(11*var(--m))}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div id="fondo"></div>
+<nav class="main">
+  <a class="brand" href="index.html"><b>CASA NIEBLA</b></a>
+  <div class="links"><a href="index.html">La casa</a><a href="interiores.html">Interiores</a><a href="plano.html">Plano</a><a class="on" href="ubicacion.html">Ubicación</a></div>
+  <a class="book" href="#visita">AGENDAR VISITA</a>
+</nav>
+
+<section class="ubic">
+  <div class="info">
+    <div class="cabeza">
+      <div class="eyebrow ld">En el bosque</div>
+      <h1 class="ld">LA UBICACIÓN.</h1>
+      <div class="datos ld" id="datos"></div>
+    </div>
+    <ol class="cerca ld" id="cerca"></ol>
+  </div>
+  <div class="escena"><div class="lienzo" id="lienzo">
+    <svg id="mapa" viewBox="0 0 1000 750" preserveAspectRatio="xMidYMid slice" aria-label="Mapa del terreno"></svg>
+    <div class="norte"><i></i>N</div>
+    <div class="escala"><i></i>500 M</div>
+  </div></div>
+</section>
+
+<section class="visita" id="visita">
+  <img src="assets/exterior.webp" alt="" loading="lazy">
+  <div class="txt">
+    <div class="eyebrow">Visita privada</div>
+    <h2>AGENDA<br>UNA VISITA.</h2>
+  </div>
+  <form class="caja" id="form">
+    <label class="campo"><span>NOMBRE</span><input name="nombre" required autocomplete="name"></label>
+    <div class="dos">
+      <label class="campo"><span>FECHA</span><input name="fecha" type="date" required></label>
+      <label class="campo"><span>PERSONAS</span><select name="personas"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+    </div>
+    <button class="enviar" type="submit" id="enviar">AGENDAR POR WHATSAPP →</button>
+  </form>
+</section>
+
+<script src="assets/comun.js"></script>
+<script>
+(()=>{
+// ---------- datos del lugar: cámbialos por los reales del cliente ----------
+const WHATSAPP='';  // número con código de país, sin + ni espacios (ej. 573001234567). Vacío: WhatsApp pide elegir el contacto.
+const DATOS=[['1,2 ha','TERRENO'],['2.100 m','ALTITUD'],['25 min','AL PUEBLO']];
+const LUGARES=[  // x, y en el mapa de 1000 × 750; ruta = camino desde la casa
+  {n:'Laguna',t:'20 MIN A PIE',x:300,y:255,ruta:'M520 400C470 380 430 330 392 300S352 268 340 262'},
+  {n:'Mirador',t:'35 MIN A PIE',x:780,y:180,ruta:'M520 400C560 340 640 330 680 280S750 200 780 182'},
+  {n:'Pueblo',t:'25 MIN EN AUTO',x:1000,y:640,borde:true,ruta:'M520 400C540 420 570 440 600 450S700 500 760 520S900 600 1000 640'},
+  {n:'Aeropuerto',t:'1 H 30 EN AUTO',x:1000,y:640,borde:true,ruta:'M520 400C540 420 570 440 600 450S700 500 760 520S900 600 1000 640'},
+];
+const CASA={x:520,y:400};
+
+document.getElementById('datos').innerHTML=DATOS.map(([v,l])=>`<div>${v}<small>${l}</small></div>`).join('');
+const lista=document.getElementById('cerca');
+lista.innerHTML=LUGARES.map((l,i)=>`<li><button type="button" data-i="${i}"><small>0${i+1}</small><b>${l.n}</b><span>${l.t}</span></button></li>`).join('');
+
+// ---------- mapa topográfico hecho con código: cerros + curvas de nivel (marching squares) ----------
+const W=1000,H=750,P=8,NS='http://www.w3.org/2000/svg',svg=document.getElementById('mapa');
+const CERROS=[[780,180,.9,150],[900,430,.5,120],[150,610,.55,170],[640,640,.35,110],[440,110,.45,130],[300,255,-.55,95],[560,380,.12,150],[80,120,.4,120]];
+const alt=(x,y)=>{let h=0;for(const[cx,cy,a,s]of CERROS)h+=a*Math.exp(-((x-cx)**2+(y-cy)**2)/(2*s*s));return h+.05*Math.sin(x/41+y/67)+.04*Math.cos(y/29-x/83)};
+const nx=W/P+1,ny=Math.ceil(H/P)+1,g=new Float32Array(nx*ny);
+let mn=1e9,mx=-1e9;
+for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const v=alt(i*P,j*P);g[j*nx+i]=v;mn=Math.min(mn,v);mx=Math.max(mx,v)}
+function curva(v){let d='';const f=n=>n.toFixed(1);
+  for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){
+    const a=g[j*nx+i],b=g[j*nx+i+1],c=g[(j+1)*nx+i+1],e=g[(j+1)*nx+i];  // arriba izq, arriba der, abajo der, abajo izq
+    const k=(a>v?8:0)|(b>v?4:0)|(c>v?2:0)|(e>v?1:0);if(!k||k===15)continue;
+    const x=i*P,y=j*P,T=[x+P*(v-a)/(b-a),y],R=[x+P,y+P*(v-b)/(c-b)],B=[x+P*(v-e)/(c-e),y+P],L=[x,y+P*(v-a)/(e-a)];
+    const s={1:[[L,B]],2:[[B,R]],3:[[L,R]],4:[[T,R]],5:[[L,T],[B,R]],6:[[T,B]],7:[[L,T]],8:[[L,T]],9:[[T,B]],10:[[T,R],[L,B]],11:[[T,R]],12:[[L,R]],13:[[B,R]],14:[[L,B]]}[k];
+    for(const[p,q]of s)d+=`M${f(p[0])} ${f(p[1])}L${f(q[0])} ${f(q[1])}`;
+  }return d}
+const camino=(d,cls)=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',d);p.setAttribute('class',cls);p.setAttribute('pathLength','1');svg.appendChild(p);return p};
+const NIV=26;
+for(let n=1;n<NIV;n++)camino(curva(mn+(mx-mn)*n/NIV),'curvas'+(n%5===0?' maestra':''));
+camino('M250 232C262 196 332 188 362 222C392 256 372 300 322 306C276 312 238 278 250 232Z','agua');
+camino('M262 290C228 318 176 300 136 336S56 392 0 380','rio');
+camino('M600 450S700 500 760 520S900 600 1000 640','camino');
+camino('M520 400C540 420 570 440 600 450','sendero');
+camino(LUGARES[0].ruta,'sendero');camino(LUGARES[1].ruta,'sendero');
+const rutas=LUGARES.map(l=>camino(l.ruta,'ruta'));
+
+// marcas
+const lienzo=document.getElementById('lienzo');
+const pct=(x,y)=>`left:${x/W*100}%;top:${y/H*100}%`;
+lienzo.insertAdjacentHTML('beforeend',`<div class="casa" style="${pct(CASA.x,CASA.y)}"><b></b><span>Casa Niebla</span></div>`);
+const etqs=LUGARES.map((l,i)=>{if(i===3)return null;const e=document.createElement('div');
+  e.className='etq'+(l.borde?' borde':'');e.style.cssText=pct(l.borde?l.x-14:l.x,l.y);
+  e.innerHTML=l.borde?`<span>${l.n.toUpperCase()} →</span>`:`<span>${l.n.toUpperCase()}</span><i></i><b></b>`;
+  e.style.transitionDelay=(2.4+i*.12)+'s';lienzo.appendChild(e);return e});
+
+// elegir un lugar: se dibuja su ruta desde la casa
+const botones=[...lista.querySelectorAll('button')];
+let actual=-1;
+function elegir(i){if(i===actual)return;actual=i;
+  botones.forEach((b,j)=>b.classList.toggle('on',j===i));
+  rutas.forEach((r,j)=>{r.classList.remove('on');r.style.transitionDuration=j===i?'':'0s'});
+  requestAnimationFrame(()=>requestAnimationFrame(()=>rutas[i].classList.add('on')));
+  const borde=etqs[2];borde.querySelector('span').textContent=(i===3?'AEROPUERTO':'PUEBLO')+' →';
+  etqs.forEach((e,j)=>e&&e.classList.toggle('on',j===i||(i===3&&j===2)));
+}
+botones.forEach((b,i)=>{b.addEventListener('mouseenter',()=>elegir(i));b.addEventListener('click',()=>elegir(i))});
+
+// ---------- visita: arma el mensaje y abre WhatsApp ----------
+const form=document.getElementById('form'),fecha=form.fecha,enviar=document.getElementById('enviar');
+const hoy=new Date();hoy.setMinutes(hoy.getMinutes()-hoy.getTimezoneOffset());fecha.min=hoy.toISOString().slice(0,10);
+form.addEventListener('submit',e=>{e.preventDefault();
+  const d=new Date(fecha.value+'T12:00').toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'});
+  const p=+form.personas.value;
+  const texto=`Hola, soy ${form.nombre.value.trim()}. Quiero visitar Casa Niebla el ${d}, ${p===1?'solo':`con ${p} personas`}.`;
+  window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`,'_blank','noopener');
+  enviar.textContent='ABRIMOS WHATSAPP ✓';setTimeout(()=>enviar.textContent='AGENDAR POR WHATSAPP →',3500);
+});
+
+// aparición y paralaje de la sección de visita
+const visita=document.getElementById('visita'),fondoVisita=visita.querySelector('img');
+new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){visita.classList.add('visto');o.disconnect()}}),{threshold:.2}).observe(visita);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+addEventListener('scroll',()=>{if(RM)return;const r=visita.getBoundingClientRect();fondoVisita.style.translate=`0 ${((r.top/innerHeight)*-6).toFixed(2)}%`},{passive:true});
+
+requestAnimationFrame(()=>requestAnimationFrame(()=>{document.body.classList.add('listo');setTimeout(()=>elegir(0),2600)}));
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+/* Casa Niebla: fuentes, menú y transiciones entre páginas (lo comparten todas las páginas) */
+@font-face{font-family:"Playfair Display";src:url(fuentes/playfair.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:"Montserrat";src:url(fuentes/montserrat.woff2) format("woff2");font-weight:100 900;font-display:swap}
+
+/* ---------- transición entre páginas: el menú se queda, la raya dorada viaja, el contenido se funde ---------- */
+@view-transition{navigation:auto}
+nav.main{view-transition-name:menu}
+.raya{view-transition-name:raya}
+::view-transition-old(root){animation:.5s cubic-bezier(.65,0,.35,1) both cn-sale}
+::view-transition-new(root){animation:.95s cubic-bezier(.2,.8,.2,1) .12s both cn-entra}
+::view-transition-old(menu){display:none}
+::view-transition-new(menu){animation:none}
+::view-transition-group(raya){animation-duration:.85s;animation-timing-function:cubic-bezier(.65,0,.35,1)}
+@keyframes cn-sale{to{opacity:0;filter:blur(10px);transform:scale(1.015)}}
+@keyframes cn-entra{from{opacity:0;filter:blur(12px);transform:scale(.99)}}
+/* navegadores sin transición entre documentos: el mismo efecto hecho a mano */
+.sin-vt body{animation:.95s cubic-bezier(.2,.8,.2,1) both cn-entra}
+.sin-vt.saliendo body{animation:.45s cubic-bezier(.65,0,.35,1) both cn-sale}
+
+/* ---------- raya del enlace activo ---------- */
+.links a.on::after{display:none}
+.links a .raya{position:absolute;left:0;right:0;bottom:0;height:calc(2*var(--u));background:var(--oak)}
+.links a{transition:opacity .3s}
+.links:hover a:not(:hover){opacity:.6}
+
+/* ---------- botón del menú ---------- */
+.burger{position:absolute;right:0;top:calc(14*var(--u));width:calc(30*var(--u));height:calc(26*var(--u));display:flex;flex-direction:column;justify-content:space-between;background:none;border:0;cursor:pointer;z-index:2}
+.burger i{display:block;height:calc(2*var(--u));background:#fff;transition:transform .6s cubic-bezier(.65,0,.35,1),opacity .3s}
+.menu-on .burger i:nth-child(1){transform:translateY(calc(12*var(--u))) rotate(45deg)}
+.menu-on .burger i:nth-child(2){opacity:0}
+.menu-on .burger i:nth-child(3){transform:translateY(calc(-12*var(--u))) rotate(-45deg)}
+
+/* ---------- menú de pantalla completa ---------- */
+#menu{position:fixed;inset:0;z-index:40;display:grid;grid-template-columns:1fr calc(520*var(--u));align-items:center;padding:calc(140*var(--u)) calc(64*var(--u)) calc(60*var(--u));background:rgba(16,18,20,.9);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);opacity:0;visibility:hidden;transition:opacity .6s cubic-bezier(.65,0,.35,1),visibility 0s .6s;color:#fff;font-family:var(--sans)}
+.menu-on #menu{opacity:1;visibility:visible;transition:opacity .6s cubic-bezier(.65,0,.35,1)}
+.menu-on nav.main{z-index:45}
+.menu-on,.menu-on body{overflow:hidden}
+#menu ol{list-style:none;counter-reset:m}
+#menu li{overflow:hidden}
+#menu li a{display:flex;align-items:baseline;gap:calc(26*var(--u));font-family:var(--serif);font-size:calc(84*var(--u));line-height:1.12;transform:translateY(105%);transition:transform .9s cubic-bezier(.2,.8,.2,1),color .4s}
+#menu li a small{font-family:var(--sans);font-size:calc(13*var(--u));letter-spacing:.24em;font-weight:600;color:var(--oak)}
+#menu li a:hover,#menu li a.on{color:var(--oak)}
+.menu-on #menu li a{transform:none}
+.menu-on #menu li:nth-child(2) a{transition-delay:.06s}.menu-on #menu li:nth-child(3) a{transition-delay:.12s}.menu-on #menu li:nth-child(4) a{transition-delay:.18s}
+#menu .vista{position:relative;aspect-ratio:4/5;overflow:hidden;opacity:0;transform:translateY(calc(20*var(--u)));transition:opacity .9s cubic-bezier(.2,.8,.2,1) .2s,transform .9s cubic-bezier(.2,.8,.2,1) .2s}
+.menu-on #menu .vista{opacity:1;transform:none}
+#menu .vista img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.08);transition:opacity .8s cubic-bezier(.65,0,.35,1),transform 4s cubic-bezier(.2,.8,.2,1)}
+#menu .vista img.on{opacity:1;transform:scale(1)}
+#menu .pie{position:absolute;left:calc(64*var(--u));bottom:calc(40*var(--u));display:flex;gap:calc(34*var(--u));font-size:calc(12*var(--u));letter-spacing:.22em;font-weight:600;opacity:0;transition:opacity .8s .3s}
+.menu-on #menu .pie{opacity:.85}
+#menu .pie a{border-bottom:1px solid rgba(255,255,255,.5);padding-bottom:calc(4*var(--u))}
+
+@media (max-width:820px), (orientation:portrait) and (max-width:1024px){
+  .burger{top:calc(11*var(--m));width:calc(24*var(--m));height:calc(20*var(--m))}
+  .burger i{height:2px}
+  .menu-on .burger i:nth-child(1){transform:translateY(calc(9*var(--m) - 1px)) rotate(45deg)}
+  .menu-on .burger i:nth-child(3){transform:translateY(calc(-9*var(--m) + 1px)) rotate(-45deg)}
+  #menu{grid-template-columns:1fr;align-content:center;padding:calc(110*var(--m)) calc(24*var(--m)) calc(90*var(--m))}
+  #menu .vista{display:none}
+  #menu li a{font-size:calc(46*var(--m));gap:calc(14*var(--m))}
+  #menu li a small{font-size:calc(10*var(--m))}
+  #menu .pie{left:calc(24*var(--m));bottom:calc(34*var(--m));font-size:calc(10*var(--m));gap:calc(20*var(--m))}
+}
+@media (prefers-reduced-motion:reduce){
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+}
+
+/* portada: su menú vive dentro de #ui, que debe quedar encima del menú abierto */
+.menu-on #ui{z-index:45}
+.menu-on #ui>:not(nav){visibility:hidden}

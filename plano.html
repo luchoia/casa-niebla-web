@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casa Niebla · Plano</title>
+<link rel="icon" href="data:,">
+<link rel="preload" href="assets/fuentes/playfair.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fuentes/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/comun.css">
+<style>
+
+
+:root{
+  --oak:#c9a27a;--ink:#1b1d1f;
+  --u:min(calc(100vw / 1440), calc(100vh / 900));
+  --serif:"Playfair Display",Georgia,serif;--sans:"Montserrat",system-ui,sans-serif;
+  --suave:cubic-bezier(.65,0,.35,1);--sale:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#141618;color:#fff;font-family:var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+body{min-height:100vh;overflow-x:hidden}
+/* el cuarto elegido, de fondo y muy oscuro */
+#fondo{position:fixed;inset:0;z-index:0;overflow:hidden}
+#fondo img{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;opacity:0;transform:scale(1.08);filter:blur(18px) brightness(.38) saturate(.9);transition:opacity 1.4s var(--suave),transform 8s var(--sale)}
+#fondo img.on{opacity:1;transform:scale(1)}
+#fondo::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 62% 50%,rgba(20,22,24,.15),rgba(20,22,24,.88) 78%)}
+
+nav.main{position:fixed;z-index:5;top:calc(36*var(--u));left:calc(64*var(--u));right:calc(56*var(--u));height:calc(56*var(--u));display:flex;align-items:center}
+.brand b{font-family:var(--serif);font-weight:400;font-size:calc(40*var(--u));letter-spacing:.01em;line-height:1}
+.links{position:absolute;left:calc(410*var(--u));display:flex;gap:calc(41*var(--u));font-size:calc(16*var(--u));font-weight:500}
+.links a{position:relative;padding-bottom:calc(8*var(--u))}
+.links a.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(2*var(--u));background:var(--oak)}
+.book{position:absolute;right:calc(66*var(--u));top:calc(4*var(--u));width:calc(212*var(--u));height:calc(47*var(--u));background:var(--oak);color:var(--ink);font-size:calc(14*var(--u));letter-spacing:.24em;font-weight:600;display:flex;align-items:center;justify-content:center;padding-left:.24em}
+
+main{position:relative;z-index:2;min-height:100vh;display:grid;grid-template-columns:calc(440*var(--u)) 1fr;align-items:center;padding:calc(112*var(--u)) calc(56*var(--u)) calc(36*var(--u)) calc(64*var(--u));gap:calc(44*var(--u))}
+.info{align-self:start;padding-top:calc(18*var(--u))}
+.eyebrow{font-family:var(--serif);font-size:calc(28*var(--u));line-height:1.1}
+h1{font-family:var(--serif);font-weight:400;font-size:calc(88*var(--u));line-height:.98;margin-top:calc(4*var(--u))}
+.datos{display:flex;gap:calc(34*var(--u));margin-top:calc(28*var(--u))}
+.datos div{font-family:var(--serif);font-size:calc(32*var(--u));line-height:1}
+.datos small{display:block;font-family:var(--sans);font-size:calc(10*var(--u));letter-spacing:.24em;font-weight:600;margin-top:calc(8*var(--u));opacity:.75}
+
+/* ficha del cuarto */
+.ficha{margin-top:calc(34*var(--u));border-top:1px solid rgba(255,255,255,.2);padding-top:calc(22*var(--u))}
+.ficha .num{font-size:calc(12*var(--u));letter-spacing:.24em;font-weight:600;color:var(--oak)}
+.ficha h2{font-family:var(--serif);font-weight:400;font-size:calc(42*var(--u));margin-top:calc(6*var(--u))}
+.ficha .m2{font-size:calc(13*var(--u));letter-spacing:.2em;font-weight:500;margin-top:calc(8*var(--u));opacity:.85}
+.ficha .vista{position:relative;margin-top:calc(18*var(--u));width:100%;aspect-ratio:16/9;overflow:hidden;background:#1e2124;box-shadow:0 calc(24*var(--u)) calc(60*var(--u)) rgba(0,0,0,.45)}
+.ficha .vista img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.07);transition:opacity .9s var(--suave),transform 5s var(--sale)}
+.ficha .vista img.on{opacity:1;transform:scale(1)}
+.ficha .ir{display:inline-flex;align-items:center;margin-top:calc(18*var(--u));height:calc(46*var(--u));padding:0 calc(26*var(--u));background:var(--oak);color:var(--ink);font-size:calc(13*var(--u));letter-spacing:.22em;font-weight:600;transition:opacity .5s var(--suave),transform .5s var(--sale),box-shadow .5s var(--sale)}
+.ficha .ir:hover{transform:translateY(-2px);box-shadow:0 calc(10*var(--u)) calc(30*var(--u)) rgba(201,162,122,.3)}
+.ficha .ir.no{opacity:0;pointer-events:none}
+.ficha .txt{transition:opacity .45s var(--suave),transform .6s var(--sale),filter .45s var(--suave)}
+.ficha.cambia .txt{opacity:0;transform:translateY(calc(10*var(--u)));filter:blur(5px)}
+
+/* maqueta 3D en vivo */
+.escena{display:flex;justify-content:center}
+.lienzo{position:relative;aspect-ratio:4/3;width:min(100%,calc((100vh - 150*var(--u)) * 4 / 3));border-radius:calc(6*var(--u));overflow:hidden;background:#141618;box-shadow:0 calc(40*var(--u)) calc(90*var(--u)) rgba(0,0,0,.55);-webkit-tap-highlight-color:transparent}
+.lienzo .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(12px) brightness(.55);transform:scale(1.06);transition:opacity 1.4s var(--suave)}
+.lienzo canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;opacity:0;transition:opacity 1.6s var(--suave);touch-action:none;outline:none;cursor:grab}
+.lienzo canvas:active{cursor:grabbing}
+.lienzo.sobre canvas{cursor:pointer}
+.lienzo.vivo canvas{opacity:1}
+.lienzo.vivo .poster{opacity:0}
+.lienzo.sin3d .poster{filter:none;transform:none}
+.carga{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;font-size:calc(11*var(--u));letter-spacing:.3em;font-weight:600;transition:opacity .6s var(--suave)}
+.carga i{display:block;width:calc(200*var(--u));height:1px;background:rgba(255,255,255,.2);margin-top:calc(14*var(--u))}
+.carga b{display:block;height:100%;width:0;background:var(--oak);transition:width .4s var(--sale)}
+.lienzo.vivo .carga,.lienzo.sin3d .carga{opacity:0;pointer-events:none}
+.pista{position:absolute;left:50%;top:calc(18*var(--u));transform:translateX(-50%);white-space:nowrap;font-size:calc(10*var(--u));letter-spacing:.24em;font-weight:500;padding:calc(8*var(--u)) calc(14*var(--u));background:rgba(20,22,24,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .9s var(--suave);pointer-events:none}
+.lienzo.vivo .pista{opacity:.9;transition-delay:2.6s}
+.lienzo.vivo .pista.fuera{opacity:0;transition-delay:0s}
+.controles{position:absolute;left:50%;bottom:calc(18*var(--u));transform:translate(-50%,calc(10*var(--u)));display:flex;gap:calc(8*var(--u));opacity:0;transition:opacity 1s var(--suave) 2.2s,transform 1.2s var(--sale) 2.2s}
+.lienzo.vivo .controles{opacity:1;transform:translate(-50%,0)}
+.controles button{white-space:nowrap;font:600 calc(10*var(--u))/1 var(--sans);letter-spacing:.22em;color:#fff;background:rgba(20,22,24,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.3);height:calc(38*var(--u));padding:0 calc(16*var(--u)) 0 calc(18*var(--u));cursor:pointer;transition:background .45s var(--suave),color .45s var(--suave),border-color .45s var(--suave)}
+.controles button:hover,.controles button.on{background:var(--oak);color:var(--ink);border-color:var(--oak)}
+/* etiqueta de cada cuarto, como en el recorrido */
+#etiquetas{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.etq{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;will-change:transform}
+.etq span{pointer-events:auto;cursor:pointer;background:rgba(20,22,24,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.35);padding:calc(5*var(--u)) calc(10*var(--u));font-size:calc(10*var(--u));letter-spacing:.2em;font-weight:600;white-space:nowrap;transition:background .5s var(--suave),color .5s var(--suave),border-color .5s var(--suave),transform .6s var(--sale)}
+.etq i{width:1px;height:calc(22*var(--u));background:rgba(255,255,255,.8)}
+.etq b{width:calc(7*var(--u));height:calc(7*var(--u));border-radius:50%;background:#fff;box-shadow:0 0 calc(8*var(--u)) rgba(255,255,255,.9)}
+.etq.on span,.etq span:hover{background:var(--oak);color:var(--ink);border-color:var(--oak)}
+.etq.on span{transform:translateY(calc(-4*var(--u)))}
+
+/* entrada */
+.etq>*{opacity:0;transition:opacity .9s var(--suave)}
+.lienzo.vivo .etq>*{opacity:1}
+.ld{opacity:0;transform:translateY(calc(22*var(--u)));filter:blur(8px);transition:opacity 1s var(--sale),transform 1s var(--sale),filter 1s var(--sale)}
+.listo .ld{opacity:1;transform:none;filter:none}
+
+@media (max-width:820px), (orientation:portrait) and (max-width:1024px){
+  :root{--m:min(calc(100vw / 390), calc(100vh / 760))}
+  nav.main{position:absolute;top:calc(18*var(--m));left:calc(20*var(--m));right:calc(20*var(--m));height:calc(44*var(--m))}
+  .brand b{font-size:calc(21*var(--m))}
+  .links{display:none}
+  .book{right:calc(42*var(--m));top:calc(7*var(--m));width:auto;height:calc(32*var(--m));padding:0 calc(10*var(--m));font-size:calc(9*var(--m));letter-spacing:.14em}
+  main{grid-template-columns:1fr;padding:calc(90*var(--m)) calc(16*var(--m)) calc(30*var(--m));gap:calc(14*var(--m))}
+  .info{display:contents}
+  .cabeza{order:1;padding:0 calc(4*var(--m))}
+  .escena{order:2}
+  .lienzo{width:100%}
+  .ficha{order:3;margin-top:0;padding:calc(16*var(--m)) calc(4*var(--m)) 0}
+  .eyebrow{font-size:calc(19*var(--m))}
+  h1{font-size:calc(46*var(--m))}
+  .datos{gap:calc(22*var(--m));margin-top:calc(16*var(--m))}
+  .datos div{font-size:calc(24*var(--m))}.datos small{font-size:calc(8*var(--m))}
+  .etq span{font-size:calc(7*var(--m));padding:calc(3*var(--m)) calc(6*var(--m))}
+  .etq i{height:calc(12*var(--m))}.etq b{width:calc(5*var(--m));height:calc(5*var(--m))}
+  .ficha .num{font-size:calc(10*var(--m))}.ficha h2{font-size:calc(30*var(--m))}.ficha .m2{font-size:calc(11*var(--m))}
+  .ficha .ir{height:calc(42*var(--m));padding:0 calc(16*var(--m));font-size:calc(11*var(--m))}
+  .pista{font-size:calc(7.5*var(--m));top:calc(10*var(--m));padding:calc(6*var(--m)) calc(10*var(--m))}
+  .controles{bottom:calc(10*var(--m))}
+  .controles button{font-size:calc(8*var(--m));height:calc(30*var(--m));padding:0 calc(10*var(--m))}
+  .carga{font-size:calc(9*var(--m))}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="fondo"></div>
+<nav class="main">
+  <a class="brand" href="index.html"><b>CASA NIEBLA</b></a>
+  <div class="links"><a href="index.html">La casa</a><a href="interiores.html">Interiores</a><a class="on" href="plano.html">Plano</a><a href="ubicacion.html">Ubicación</a></div>
+  <a class="book" href="ubicacion.html#visita">AGENDAR VISITA</a>
+</nav>
+
+<main>
+  <div class="info">
+    <div class="cabeza">
+      <div class="eyebrow ld">Dos pabellones</div>
+      <h1 class="ld">EL PLANO.</h1>
+      <div class="datos ld" id="datos"></div>
+    </div>
+    <div class="ficha ld" id="ficha">
+      <div class="txt"><div class="num" id="fNum"></div><h2 id="fNom"></h2><div class="m2" id="fM2"></div></div>
+      <div class="vista" id="fVista"></div>
+      <a class="ir" id="fIr" href="#">RECORRER →</a>
+    </div>
+  </div>
+  <div class="escena"><div class="lienzo" id="lienzo">
+    <img class="poster" src="assets/plano3d/plano.webp" alt="Maqueta 3D de Casa Niebla">
+    <div class="carga" id="carga">CARGANDO LA CASA<i><b id="barra"></b></i></div>
+    <div id="etiquetas"></div>
+    <div class="pista" id="pista">ARRASTRA PARA GIRAR · RUEDA PARA ACERCAR</div>
+    <div class="controles"><button id="bGeneral" class="on">VISTA GENERAL</button><button id="bPlanta">PLANTA</button></div>
+  </div></div>
+</main>
+
+<script src="assets/comun.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
+import {HDRLoader} from 'three/addons/loaders/HDRLoader.js';
+
+// espacios: rectángulo en metros (coordenadas de Blender: x este, y norte), nombre y parada del recorrido
+const CUARTOS=[
+  {k:'porche',r:[-1.9,-2.4,1.9,0],n:'Porche',p:1},
+  {k:'recibidor',r:[-4,0,4,2.6],n:'Recibidor',p:1},
+  {k:'sala',r:[-4,2.6,4,8.6],n:'Sala',p:2},
+  {k:'cocina',r:[-4,8.6,4,14],n:'Cocina y comedor',p:3},
+  {k:'galeria',r:[-10,9,-4,11],n:'Galería',p:4},
+  {k:'dormitorio',r:[-16,3,-10,8.5],n:'Dormitorio',p:4},
+  {k:'bano',r:[-16,11.5,-10,15],n:'Baño',p:5},
+  {k:'terraza',r:[-16.6,-0.6,-9.4,3],n:'Terraza',p:6},
+];
+const area=([x0,y0,x1,y1])=>(x1-x0)*(y1-y0);
+const interior=[[-4,0,4,14],[-10,9,-4,11],[-16,3,-10,15]].reduce((s,r)=>s+area(r),0);
+document.getElementById('datos').innerHTML=`<div>${Math.round(interior)} m²<small>INTERIOR</small></div><div>2<small>PABELLONES</small></div><div>${Math.round(area(CUARTOS[7].r)+area(CUARTOS[0].r))} m²<small>TERRAZAS</small></div>`;
+// Blender (x, y, z arriba) → Three.js (x, z arriba, -y)
+const aThree=(x,y,z=0)=>new THREE.Vector3(x,z,-y);
+
+// ---------- ficha: el render del cuarto, con fundido cruzado ----------
+const $=id=>document.getElementById(id);
+const ficha=$('ficha'),vista=$('fVista'),fondo=$('fondo'),fIr=$('fIr');
+const imgs={},fondos={};
+const capa=(caja,cache,k)=>{if(!cache[k]){const im=new Image();im.alt='';im.src=`assets/plano3d/${k}.webp`;caja.appendChild(im);cache[k]=im}return cache[k]};
+let actual=-1,tFicha=0;
+function ponerFicha(i){if(i===actual)return;const primero=actual<0;actual=i;const c=CUARTOS[i];
+  etqs.forEach((e,j)=>e.classList.toggle('on',j===i));
+  const im=capa(vista,imgs,c.k);requestAnimationFrame(()=>{for(const k in imgs)imgs[k].classList.toggle('on',imgs[k]===im)});
+  const fo=capa(fondo,fondos,c.k);requestAnimationFrame(()=>{for(const k in fondos)fondos[k].classList.toggle('on',fondos[k]===fo)});
+  fIr.classList.toggle('no',!c.p);if(c.p)fIr.href=`index.html?parada=${c.p}`;
+  ficha.classList.add('cambia');clearTimeout(tFicha);
+  tFicha=setTimeout(()=>{$('fNum').textContent=`${String(i+1).padStart(2,'0')} / ${String(CUARTOS.length).padStart(2,'0')}`;$('fNom').textContent=c.n;$('fM2').textContent=`${Math.round(area(c.r))} M²`;
+    requestAnimationFrame(()=>ficha.classList.remove('cambia'))},primero?0:240)}
+CUARTOS.forEach(c=>{new Image().src=`assets/plano3d/${c.k}.webp`});  // precarga
+
+// etiquetas HTML que siguen a cada cuarto en 3D
+const lienzo=$('lienzo'),capaEtq=$('etiquetas');
+const etqs=CUARTOS.map((c,i)=>{const e=document.createElement('div');e.className='etq';e.innerHTML=`<span>${c.n.toUpperCase()}</span><i></i><b></b>`;
+  e.querySelector('span').addEventListener('click',()=>elegir(i,true));
+  e.querySelector('span').addEventListener('pointerenter',()=>{sobre=i});e.querySelector('span').addEventListener('pointerleave',()=>{sobre=-1});
+  capaEtq.appendChild(e);return e});
+document.body.classList.add('listo');
+ponerFicha(2);
+
+// ---------- escena ----------
+const MOVIL=matchMedia('(max-width:820px)').matches,RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let rend;
+try{rend=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){lienzo.classList.add('sin3d');throw e}
+rend.setPixelRatio(Math.min(devicePixelRatio,MOVIL?2:1.6));
+rend.toneMapping=THREE.ACESFilmicToneMapping;rend.toneMappingExposure=1.05;
+rend.shadowMap.enabled=true;rend.shadowMap.type=THREE.PCFShadowMap;
+lienzo.insertBefore(rend.domElement,$('carga'));
+const FONDO=0x141618;
+const esc=new THREE.Scene();esc.background=new THREE.Color(FONDO);esc.fog=new THREE.Fog(FONDO,40,80);
+const cam=new THREE.PerspectiveCamera(32,4/3,0.3,400);
+const ctl=new OrbitControls(cam,rend.domElement);
+Object.assign(ctl,{enableDamping:true,dampingFactor:.055,rotateSpeed:.55,zoomSpeed:.7,panSpeed:.6,minDistance:6,maxDistance:80,minPolarAngle:.001,maxPolarAngle:1.38,autoRotateSpeed:-.35,screenSpacePanning:false});
+const CENTRO=aThree(-6,6.3);
+
+// luz: cielo de niebla de la escena + sol bajo del este-sureste, como en el recorrido
+new HDRLoader().load('assets/maqueta/cielo.hdr',t=>{t.mapping=THREE.EquirectangularReflectionMapping;esc.environment=t;esc.environmentIntensity=.75});
+const sol=new THREE.DirectionalLight(0xffe0bc,2.8);
+const az=THREE.MathUtils.degToRad(-25),el=THREE.MathUtils.degToRad(42);
+sol.position.copy(CENTRO).add(new THREE.Vector3(Math.cos(el)*Math.cos(az),Math.sin(el),-Math.cos(el)*Math.sin(az)).multiplyScalar(60));
+sol.target.position.copy(CENTRO);esc.add(sol,sol.target);
+sol.castShadow=true;sol.shadow.mapSize.set(MOVIL?2048:4096,MOVIL?2048:4096);
+Object.assign(sol.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:20,far:110});
+sol.shadow.bias=-.0004;sol.shadow.normalBias=.03;sol.shadow.radius=3;
+esc.add(new THREE.HemisphereLight(0xdfe6ea,0x3a3326,.35));
+
+// ---------- la casa ----------
+const draco=new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/libs/draco/gltf/');
+const cargador=new GLTFLoader().setDRACOLoader(draco);
+const PASTO=/grass|fern|nettle/i,HOJAS=/grass|fern|nettle|twig|branch|leaves|leaf|shrub|sapling|plant|calathea|anthurium|pachira/i;
+const pisos=[];
+// el suelo lleva el bosque horneado desde arriba en Blender (pasto, helechos, musgo): mismo look que el render
+const S0={x:-39,y:-26.5,lado:66};
+function sueloHorneado(o){
+  const pos=o.geometry.attributes.position,uv=new Float32Array(pos.count*2),v=new THREE.Vector3();
+  for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld);uv[i*2]=(v.x-S0.x)/S0.lado;uv[i*2+1]=(-v.z-S0.y)/S0.lado}
+  o.geometry.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+  const t=new THREE.TextureLoader().load('assets/maqueta/suelo.webp');t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
+  o.material=new THREE.MeshStandardMaterial({map:t,roughness:1,metalness:0,color:new THREE.Color(.5,.5,.45)});
+}
+cargador.load('assets/maqueta/casa.glb',gltf=>{
+  const g=gltf.scene;g.updateMatrixWorld(true);
+  const grupos=new Map();
+  g.traverse(o=>{if(!o.isMesh)return;
+    const ms=[].concat(o.material);
+    o.castShadow=o.receiveShadow=true;
+    for(const m of ms){
+      if(m.map)m.map.anisotropy=8;
+      if(!m.emissiveMap&&m.emissiveIntensity===1)m.emissive?.setRGB(0,0,0);  // Blender exporta emisión blanca en materiales que no brillan
+      if(/^vidrio/i.test(m.name)){Object.assign(m,{transparent:true,opacity:.14,roughness:.04,metalness:0,depthWrite:false});m.color?.set(0xe4ecee);o.castShadow=false}
+      else if(m.transparent||m.alphaTest>0||(m.map&&HOJAS.test(m.name))){m.alphaTest=.12;m.transparent=false;m.side=THREE.DoubleSide;m.alphaToCoverage=true;if(/twig|leaves|leaf|shrub/i.test(m.name))m.color.multiplyScalar(1.15)}  // umbral bajo: con mipmaps el alfa se diluye y las hojas lejanas desaparecían
+    }
+    if(/piso|deck|losa|descanso/i.test(o.name)||/^Suelo/.test(o.name))pisos.push(o);
+    if(/^Suelo/.test(o.name))sueloHorneado(o);
+    if(!Array.isArray(o.material)){const k=o.geometry.uuid+'|'+o.material.uuid;(grupos.get(k)||grupos.set(k,[]).get(k)).push(o)}
+  });
+  esc.add(g);
+  // la vegetación repetida va como InstancedMesh: miles de plantas en pocas llamadas a la GPU
+  for(const lista of grupos.values()){
+    if(lista.length<6)continue;
+    const a=lista[0],im=new THREE.InstancedMesh(a.geometry,a.material,lista.length);
+    lista.forEach((o,i)=>{im.setMatrixAt(i,o.matrixWorld);o.removeFromParent()});
+    im.castShadow=!PASTO.test(a.material.name);im.receiveShadow=true;im.computeBoundingSphere();esc.add(im);
+  }
+  armarZonas(g);
+  lienzo.classList.add('vivo');
+  entrada();
+},e=>{if(e.total)$('barra').style.width=(e.loaded/e.total*100).toFixed(1)+'%'},
+err=>{console.error(err);lienzo.classList.add('sin3d')});
+
+// ---------- zonas de cada cuarto: brillo de roble en el piso ----------
+const zonas=[],ray=new THREE.Raycaster();
+function armarZonas(g){
+  CUARTOS.forEach((c,i)=>{const [x0,y0,x1,y1]=c.r;
+    // altura real del piso: un rayo hacia abajo en el centro del cuarto
+    ray.set(aThree((x0+x1)/2,(y0+y1)/2,1.2),new THREE.Vector3(0,-1,0));
+    const hit=ray.intersectObjects(pisos,false)[0];
+    const y=(hit?hit.point.y:0)+.025;
+    const geo=new THREE.PlaneGeometry(x1-x0,y1-y0);geo.rotateX(-Math.PI/2);
+    const relleno=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0xc9a27a,transparent:true,opacity:0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
+    relleno.position.copy(aThree((x0+x1)/2,(y0+y1)/2,y));relleno.renderOrder=3;relleno.userData.i=i;
+    const borde=new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color:0xe2c29c,transparent:true,opacity:0,depthWrite:false}));
+    borde.position.copy(relleno.position);borde.renderOrder=4;
+    esc.add(relleno,borde);
+    zonas.push({relleno,borde,y,centro:aThree((x0+x1)/2,(y0+y1)/2,y),tam:Math.max(x1-x0,y1-y0),brillo:0});
+  });
+}
+
+// ---------- cámara: vuelos suaves ----------
+const sph=new THREE.Spherical(),vTmp=new THREE.Vector3();
+let vuelo=null,ultimo=performance.now(),sobre=-1;
+const suave=t=>t<.5?16*t**5:1-(-2*t+2)**5/2;  // easeInOutQuint: arranca y frena muy suave
+function volar(target,radio,phi,theta,dur=1800){
+  sph.setFromVector3(vTmp.copy(cam.position).sub(ctl.target));
+  let dt=theta-sph.theta;dt=Math.atan2(Math.sin(dt),Math.cos(dt));  // giro más corto
+  vuelo={t0:performance.now(),dur:RM?1:dur,de:{t:ctl.target.clone(),r:sph.radius,phi:sph.phi,theta:sph.theta},a:{t:target.clone(),r:radio,phi,theta:sph.theta+dt}};
+}
+function paso(ahora){
+  if(!vuelo)return;
+  const k=Math.min((ahora-vuelo.t0)/vuelo.dur,1),e=suave(k),{de,a}=vuelo;
+  ctl.target.lerpVectors(de.t,a.t,e);
+  sph.set(THREE.MathUtils.lerp(de.r,a.r,e),THREE.MathUtils.lerp(de.phi,a.phi,e),THREE.MathUtils.lerp(de.theta,a.theta,e));
+  cam.position.copy(ctl.target).add(vTmp.setFromSpherical(sph));
+  if(k>=1){vuelo=null;ultimo=ahora}
+}
+const VISTA={r:MOVIL?52:46,phi:.62,theta:THREE.MathUtils.degToRad(18)};
+function general(){botones('bGeneral');volar(CENTRO,VISTA.r,VISTA.phi,VISTA.theta)}
+function planta(){botones('bPlanta');volar(CENTRO,MOVIL?58:50,.001,0)}
+function botones(id){for(const b of ['bGeneral','bPlanta'])$(b).classList.toggle('on',b===id)}
+$('bGeneral').onclick=general;$('bPlanta').onclick=planta;
+function elegir(i,ir){ponerFicha(i);if(!ir)return;botones('');
+  const z=zonas[i];if(!z)return;
+  sph.setFromVector3(vTmp.copy(cam.position).sub(ctl.target));
+  volar(z.centro,6+z.tam*1.5,Math.min(Math.max(sph.phi,.55),.95),sph.theta,1600)}
+function entrada(){
+  ctl.target.copy(CENTRO);
+  cam.position.copy(CENTRO).add(vTmp.setFromSpherical(new THREE.Spherical(95,.12,VISTA.theta-1.1)));
+  const h=CUARTOS.findIndex(c=>'#'+c.k===location.hash);
+  if(h<0)return volar(CENTRO,VISTA.r,VISTA.phi,VISTA.theta,RM?1:3600);
+  ponerFicha(h);botones('');const z=zonas[h];volar(z.centro,6+z.tam*1.5,.8,VISTA.theta,RM?1:3600);
+}
+
+// ---------- interacción ----------
+ctl.addEventListener('start',()=>{vuelo=null;ultimo=Infinity;$('pista').classList.add('fuera');botones('')});
+ctl.addEventListener('end',()=>{ultimo=performance.now()});
+const lim=new THREE.Box3(new THREE.Vector3(-19,0,-17),new THREE.Vector3(6,2.5,4));
+ctl.addEventListener('change',()=>{lim.clampPoint(ctl.target,ctl.target)});  // el paneo no se aleja de la casa
+const puntero=new THREE.Vector2();let abajo=null;
+function zonaEn(ev){const r=rend.domElement.getBoundingClientRect();
+  puntero.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);ray.setFromCamera(puntero,cam);
+  const h=ray.intersectObjects(zonas.map(z=>z.relleno),false)[0];return h?h.object.userData.i:-1}
+rend.domElement.addEventListener('pointermove',ev=>{if(ev.pointerType==='mouse'&&!ev.buttons){sobre=zonaEn(ev);lienzo.classList.toggle('sobre',sobre>=0)}});
+rend.domElement.addEventListener('pointerleave',()=>{sobre=-1;lienzo.classList.remove('sobre')});
+rend.domElement.addEventListener('pointerdown',ev=>{abajo=[ev.clientX,ev.clientY]});
+rend.domElement.addEventListener('pointerup',ev=>{if(abajo&&Math.hypot(ev.clientX-abajo[0],ev.clientY-abajo[1])<6){const i=zonaEn(ev);if(i>=0)elegir(i,true)}abajo=null});
+if(matchMedia('(pointer:coarse)').matches)$('pista').textContent='DESLIZA PARA GIRAR · PELLIZCA PARA ACERCAR';
+
+// ---------- tamaño y bucle ----------
+new ResizeObserver(()=>{etqs.forEach(e=>e._w=0);const w=lienzo.clientWidth,h=lienzo.clientHeight;rend.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}).observe(lienzo);
+const reloj=new THREE.Timer();
+rend.setAnimationLoop(()=>{
+  reloj.update();const ahora=performance.now(),dt=reloj.getDelta();
+  paso(ahora);
+  ctl.autoRotate=!RM&&!vuelo&&ahora-ultimo>7000;  // si nadie toca, la casa gira sola, muy lento
+  ctl.update(dt);
+  const d=cam.position.distanceTo(ctl.target);esc.fog.near=d+6;esc.fog.far=d+38;  // el bosque se funde con el fondo
+  // brillo de zonas y etiquetas
+  const r=rend.domElement.getBoundingClientRect();
+  const pos=zonas.map((z,i)=>{
+    const meta=i===actual?1:i===sobre?.6:0;z.brillo+=(meta-z.brillo)*Math.min(dt*7,1);
+    z.relleno.material.opacity=z.brillo*.22;z.borde.material.opacity=z.brillo*.95;
+    vTmp.copy(z.centro).project(cam);
+    return {i,x:(vTmp.x+1)/2*r.width,y:(1-vTmp.y)/2*r.height,z:vTmp.z,vis:vTmp.z<1&&Math.abs(vTmp.x)<1.05&&Math.abs(vTmp.y)<1.05};
+  });
+  // si dos etiquetas se tapan, queda la elegida o la más cercana
+  const puestas=[];
+  for(const p of pos.sort((a,b)=>(b.i===actual)-(a.i===actual)||a.z-b.z)){
+    const e=etqs[p.i];if(!e._w){e._w=e.offsetWidth;e._h=e.offsetHeight}const w=e._w,h=e._h;  // medida una vez, sin recalcular el layout en cada cuadro
+    if(p.vis&&puestas.some(q=>Math.abs(q.x-p.x)<(q.w+w)/2+4&&Math.abs(q.y-p.y)<(q.h+h)/2-6))p.vis=false;
+    if(p.vis)puestas.push({x:p.x,y:p.y,w,h});
+    e.style.visibility=p.vis?'visible':'hidden';
+    if(p.vis)e.style.transform=`translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-100%)`;
+  }
+  rend.render(esc,cam);
+});
+</script>
+</body>
+</html>
